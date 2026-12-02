@@ -6,6 +6,7 @@ import {
   useSpring,
   useMotionValue,
   useMotionTemplate,
+  useReducedMotion,
 } from "framer-motion";
 import { ArrowUpRight, Bot, Cloud, Mail, MapPin, Server, Sparkles, Terminal } from "lucide-react";
 
@@ -104,6 +105,12 @@ function Reveal({
   delay?: number;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       className={className}
@@ -118,12 +125,14 @@ function Reveal({
 }
 
 function GlassCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
   const mx = useMotionValue(-200);
   const my = useMotionValue(-200);
   const rx = useSpring(0, { stiffness: 150, damping: 15 });
   const ry = useSpring(0, { stiffness: 150, damping: 15 });
   const bg = useMotionTemplate`radial-gradient(400px circle at ${mx}px ${my}px, oklch(1 0 0 / 0.12), transparent 60%)`;
   function onMove(e: MouseEvent<HTMLDivElement>) {
+    if (reduce) return;
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -136,12 +145,13 @@ function GlassCard({ children, className = "" }: { children: ReactNode; classNam
     <motion.div
       onMouseMove={onMove}
       onMouseLeave={() => {
+        if (reduce) return;
         rx.set(0);
         ry.set(0);
         mx.set(-200);
         my.set(-200);
       }}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
+      style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
       className={`glass group relative overflow-hidden rounded-3xl ${className}`}
     >
       <motion.div className="pointer-events-none absolute inset-0" style={{ background: bg }} />
@@ -180,6 +190,7 @@ function ShineToggle() {
 }
 
 function Nav() {
+  const reduce = useReducedMotion();
   const links = [
     ["About", "#about"],
     ["Projects", "#projects"],
@@ -187,7 +198,7 @@ function Nav() {
   ];
   return (
     <motion.header
-      initial={{ y: -80, opacity: 0 }}
+      initial={reduce ? false : { y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 1, ease, delay: 0.2 }}
       className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
@@ -212,6 +223,7 @@ function Nav() {
 }
 
 function Hero() {
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
@@ -225,11 +237,11 @@ function Hero() {
       className="relative flex min-h-screen items-center justify-center px-6"
     >
       <motion.div
-        style={{ y, scale, opacity }}
+        style={reduce ? undefined : { y, scale, opacity }}
         className="relative z-10 mx-auto max-w-5xl text-center"
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={reduce ? false : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, ease, delay: 0.3 }}
           className="glass mx-auto mb-8 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs text-muted-foreground"
@@ -245,7 +257,7 @@ function Hero() {
             <span key={i} className="inline-block overflow-hidden pb-2 align-bottom">
               <motion.span
                 className={`mr-[0.22em] inline-block ${i >= 3 ? "text-gradient" : ""}`}
-                initial={{ y: "110%", rotate: 6 }}
+                initial={reduce ? false : { y: "110%", rotate: 6 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ duration: 1.1, ease, delay: 0.5 + i * 0.09 }}
               >
@@ -255,7 +267,7 @@ function Hero() {
           ))}
         </h1>
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 1.2 }}
           className="mx-auto mt-8 max-w-2xl text-lg text-muted-foreground sm:text-xl"
@@ -264,7 +276,7 @@ function Hero() {
           cloud solutions.
         </motion.p>
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 1.4 }}
           className="mt-10 flex flex-wrap justify-center gap-3"
@@ -284,15 +296,15 @@ function Hero() {
         </motion.div>
       </motion.div>
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2 }}
         className="absolute bottom-10 left-1/2 -translate-x-1/2"
       >
         <div className="glass flex h-10 w-6 justify-center rounded-full pt-2">
           <motion.span
-            animate={{ y: [0, 12, 0] }}
-            transition={{ repeat: Infinity, duration: 2 }}
+            animate={reduce ? undefined : { y: [0, 12, 0] }}
+            transition={reduce ? undefined : { repeat: Infinity, duration: 2 }}
             className="h-2 w-1 rounded-full bg-foreground"
           />
         </div>
@@ -336,7 +348,7 @@ function Skills() {
         <a
           href="https://github.com/NicoGenti"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="glass group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm"
         >
           <Github className="size-4" /> Explore GitHub profile
@@ -348,12 +360,13 @@ function Skills() {
 }
 
 function ProjectCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
   return (
     <div ref={ref} className="sticky h-[80vh] min-h-[480px]" style={{ top: `${96 + i * 24}px` }}>
-      <motion.div style={{ scale }} className="h-full origin-top">
+      <motion.div style={reduce ? undefined : { scale }} className="h-full origin-top">
         <GlassCard className="flex h-full flex-col justify-between bg-background/90 backdrop-blur-[48px]! sm:bg-background/70 sm:backdrop-blur-[24px]! p-8 sm:p-12">
           <div
             className={`pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-radial ${p.hue} blur-3xl`}
@@ -374,7 +387,7 @@ function ProjectCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
             <a
               href={p.href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="group mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:scale-105"
             >
               {p.cta}
@@ -411,7 +424,7 @@ function Projects() {
           <a
             href="https://github.com/NicoGenti?tab=repositories"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="glass inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm"
           >
             All repositories <ArrowUpRight className="size-4" />
@@ -461,7 +474,7 @@ function Contact() {
                 key={s.label}
                 href={s.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label={s.label}
                 className="glass inline-flex size-10 items-center justify-center rounded-full transition-transform hover:scale-110"
               >
@@ -489,8 +502,10 @@ function Background() {
 }
 
 function ScrollBar() {
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const scaleX = reduce ? scrollYProgress : smooth;
   return (
     <motion.div
       style={{ scaleX }}
