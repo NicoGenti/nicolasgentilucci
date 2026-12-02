@@ -54,15 +54,16 @@ cd ..
 git switch --orphan gh-pages          # first publish; subsequent: git switch gh-pages
 # then empty the branch worktree if it has tracked files: git rm -rf .
 cp -r nicolas-gentilucci-glassfolio/dist/* .    # artifact at branch root
-git add -A && git commit -m "deploy: glassfolio static build"
+git add index.html 404.html favicon.svg robots.txt assets && git commit -m "deploy: glassfolio static build"
 git push -u origin gh-pages
 git switch main                        # back to the source branch
 ```
 
-The artifact must sit at the branch root (`index.html`, `404.html`, `assets/`). The orphan
-branch starts without the source branch's `.gitignore`, so if `git status` shows anything
-besides the copied artifact (for example `nicolas-gentilucci-glassfolio/`), stage only the
-artifact paths before committing.
+The artifact must sit at the branch root (`index.html`, `404.html`, `assets/`). Pre-commit check:
+
+```sh
+git status --short   # must list ONLY the artifact paths
+```
 
 **Manual user action (GitHub settings, no agent can perform it):**
 GitHub → Settings → Pages → Source must point to **"Deploy from a branch"** → branch
