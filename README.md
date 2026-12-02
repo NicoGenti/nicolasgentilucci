@@ -14,21 +14,24 @@ Personal developer portfolio showcasing software engineering projects, automatio
 
 ## Tech Stack
 
-- **Languages & Frameworks**: HTML5, CSS3, JavaScript
-- **Deployment**: GitHub Pages
-- **Design Base**: Hyperspace by HTML5 UP
+- **Framework**: TanStack Start (static SPA) + TanStack Router, React 19, TypeScript, Vite
+- **Styling**: Tailwind CSS 4 (CSS-first), shadcn/Radix components
+- **Animation**: framer-motion
+- **Toolchain**: Bun (`bun.lock` is authoritative)
+- **Deployment**: GitHub Pages, published from the `gh-pages` branch
 
 ## Local Development
 
-You can preview the site locally using any static web server:
+The site source lives in [`nicolas-gentilucci-glassfolio/`](./nicolas-gentilucci-glassfolio/):
 
 ```bash
-# Using Node.js
-npx serve .
-
-# Using Python 3
-python -m http.server 8000
+cd nicolas-gentilucci-glassfolio
+bun install
+bun run dev
 ```
+
+Build, preview and the manual GitHub Pages publishing flow are documented in
+[`nicolas-gentilucci-glassfolio/README.md`](./nicolas-gentilucci-glassfolio/README.md).
 
 ## Contact & Links
 
