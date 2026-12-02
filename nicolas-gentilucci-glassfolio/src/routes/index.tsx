@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
       { title: "Nicolas Gentilucci — Software Creator & Automation Engineer" },
       {
         name: "description",
-        content: "Backend .NET, orchestrazione AI multi-agente, automazione e cloud.",
+        content: ".NET backends, multi-agent AI orchestration, automation and cloud.",
       },
     ],
   }),

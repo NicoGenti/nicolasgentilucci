@@ -170,8 +170,8 @@ function ShineToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? "Disattiva brillio testi" : "Attiva brillio testi"}
-      title={on ? "Disattiva brillio testi" : "Attiva brillio testi"}
+      aria-label={on ? "Disable text glow" : "Enable text glow"}
+      title={on ? "Disable text glow" : "Enable text glow"}
       className={`rounded-full p-2 transition-colors hover:bg-glass ${on ? "text-foreground" : "text-muted-foreground/50"}`}
     >
       <Sparkles className="size-4" />
